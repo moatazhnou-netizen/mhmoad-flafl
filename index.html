@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فلافل حليبة - أطيب فلافل بحلب</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #fdfbf7;
+        }
+        .hero-pattern {
+            background-image: url('https://img.freepik.com/free-photo/view-delicious-middle-eastern-lamp-dish_23-2150699564.jpg?t=st=1715456621~exp=1715460221~hmac=a4c9f1e1d1e1e1e1e1e1e1e1e1e1e1e1');
+            background-size: cover;
+            background-position: center;
+            background-blend-mode: overlay;
+        }
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        .floating-cart {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d97706; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Navbar -->
+    <nav class="bg-amber-600 text-white sticky top-0 z-50 shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-utensils text-2xl"></i>
+                <div>
+                    <h1 class="text-2xl font-bold leading-none">فلافل حليبة</h1>
+                    <span class="text-xs text-amber-100 block">الطعم الأصلي من قلب حلب</span>
+                </div>
+            </div>
+            <button onclick="toggleCart()" class="relative p-2 hover:bg-amber-700 rounded-full transition">
+                <i class="fas fa-shopping-basket text-2xl"></i>
+                <span id="cart-count" class="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-amber-600">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero-pattern bg-amber-900/80 text-white py-16 text-center shadow-inner relative">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl md:text-5xl font-bold mb-4">أهلاً وسهلاً فيك يا غالي</h2>
+            <p class="text-lg md:text-xl text-amber-100 mb-8 max-w-2xl mx-auto">اطلب أطيب فلافل وفتات بحلب وتوصلك لعندك سخنة ومقرمشة.</p>
+            
+            <button onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})" class="bg-white text-amber-700 font-bold py-3 px-8 rounded-full shadow-lg hover:bg-amber-50 transition transform hover:scale-105">
+                تصفح المنيو <i class="fas fa-arrow-down mr-2"></i>
+            </button>
+        </div>
+        <!-- Admin Access -->
+        <button onclick="toggleAdminLogin()" class="absolute bottom-2 left-2 text-amber-300/50 hover:text-white text-sm">
+            <i class="fas fa-cog"></i>
+        </button>
+    </header>
+
+    <!-- Admin Panel (Hidden by default) -->
+    <div id="admin-panel" class="hidden bg-gray-100 border-b-4 border-red-500 p-6">
+        <div class="container mx-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-red-600"><i class="fas fa-user-shield"></i> لوحة التحكم (المسؤول)</h3>
+                <button onclick="logoutAdmin()" class="text-sm text-gray-500 underline">خروج</button>
+            </div>
+            
+            <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+                <h4 class="font-bold mb-3">إضافة صنف جديد</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <input type="text" id="new-name" placeholder="اسم الصنف" class="border p-2 rounded">
+                    <input type="number" id="new-price" placeholder="السعر (ل.س)" class="border p-2 rounded">
+                    <select id="new-category" class="border p-2 rounded">
+                        <option value="سندويش">سندويش</option>
+                        <option value="فتات">فتات</option>
+                        <option value="وجبات">وجبات</option>
+                        <option value="مشروبات">مشروبات</option>
+                    </select>
+                    <input type="text" id="new-image" placeholder="رابط الصورة (URL)" class="border p-2 rounded">
+                    <button onclick="addNewItem()" class="bg-green-600 text-white p-2 rounded hover:bg-green-700">إضافة</button>
+                </div>
+            </div>
+            <p class="text-sm text-gray-600">* لتعديل الأسعار، اضغط على زر "تعديل" الموجود على كرت الصنف بالأسفل.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main id="menu" class="container mx-auto px-4 py-10 pb-24">
+        
+        <!-- Filters -->
+        <div class="flex flex-wrap gap-2 justify-center mb-10">
+            <button onclick="filterItems('all')" class="filter-btn active bg-amber-600 text-white px-4 py-2 rounded-full shadow-sm hover:shadow-md transition">الكل</button>
+            <button onclick="filterItems('سندويش')" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full shadow-sm hover:shadow-md transition border border-gray-200">سندويش</button>
+            <button onclick="filterItems('فتات')" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full shadow-sm hover:shadow-md transition border border-gray-200">فتات وفول</button>
+            <button onclick="filterItems('وجبات')" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full shadow-sm hover:shadow-md transition border border-gray-200">وجبات وبالكيلو</button>
+            <button onclick="filterItems('مشروبات')" class="filter-btn bg-white text-gray-700 px-4 py-2 rounded-full shadow-sm hover:shadow-md transition border border-gray-200">مشروبات</button>
+        </div>
+
+        <!-- Menu Grid -->
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- Items will be injected here by JS -->
+        </div>
+
+    </main>
+
+    <!-- Cart Modal / Sidebar -->
+    <div id="cart-modal" class="fixed inset-0 bg-black/50 z-[60] hidden flex justify-end transition-opacity duration-300">
+        <div class="bg-white w-full md:w-[450px] h-full shadow-2xl flex flex-col transform transition-transform duration-300 translate-x-full" id="cart-content">
+            
+            <div class="bg-amber-600 text-white p-4 flex justify-between items-center">
+                <h3 class="text-xl font-bold"><i class="fas fa-receipt ml-2"></i> سلة الطلبات</h3>
+                <button onclick="toggleCart()" class="hover:bg-amber-700 p-2 rounded"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <!-- Cart Items -->
+                <div class="text-center text-gray-500 mt-10">
+                    <i class="fas fa-shopping-basket text-4xl mb-3 opacity-50"></i>
+                    <p>السلة فاضية، عبّيها أطيب أكل!</p>
+                </div>
+            </div>
+
+            <div class="border-t bg-gray-50 p-4 shadow-[0_-5px_15px_rgba(0,0,0,0.05)]">
+                <!-- Location Selector -->
+                <div class="mb-4">
+                    <label class="block text-sm font-bold text-gray-700 mb-1">حدد منطقتك في حلب (لحساب التوصيل):</label>
+                    <select id="location-select" onchange="updateCartTotal()" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-amber-500 outline-none">
+                        <option value="0" data-price="0">اختر المنطقة...</option>
+                        <option value="الجميلية" data-price="5000">الجميلية (5,000 ل.س)</option>
+                        <option value="الموكامبو" data-price="8000">الموكامبو (8,000 ل.س)</option>
+                        <option value="الشهباء" data-price="8000">الشهباء (8,000 ل.س)</option>
+                        <option value="حلب الجديدة" data-price="10000">حلب الجديدة (10,000 ل.س)</option>
+                        <option value="الفرقان" data-price="9000">الفرقان (9,000 ل.س)</option>
+                        <option value="الميدان" data-price="6000">الميدان (6,000 ل.س)</option>
+                        <option value="صلاح الدين" data-price="7000">صلاح الدين (7,000 ل.س)</option>
+                        <option value="الحمدانية" data-price="12000">الحمدانية (12,000 ل.س)</option>
+                        <option value="السريان" data-price="6000">السريان (6,000 ل.س)</option>
+                    </select>
+                </div>
+
+                <div class="space-y-2 text-sm">
+                    <div class="flex justify-between">
+                        <span>مجموع الطلب:</span>
+                        <span class="font-bold"><span id="cart-subtotal">0</span> ل.س</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>أجور التوصيل:</span>
+                        <span>+<span id="delivery-cost">0</span> ل.س</span>
+                    </div>
+                    <div class="flex justify-between text-xl font-bold text-amber-700 border-t pt-2 mt-2">
+                        <span>المجموع الكلي:</span>
+                        <span><span id="cart-total">0</span> ل.س</span>
+                    </div>
+                </div>
+
+                <button onclick="sendOrder()" class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg flex items-center justify-center gap-2 transition shadow-md hover:shadow-lg">
+                    <i class="fab fa-whatsapp text-2xl"></i>
+                    <span>إرسال الطلب (واتساب)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black/80 z-[70] hidden flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-80 text-center shadow-2xl">
+            <h3 class="text-lg font-bold mb-4">دخول المسؤول</h3>
+            <input type="password" id="admin-pass" placeholder="كلمة المرور" class="w-full border p-2 rounded mb-4 text-center">
+            <div class="flex gap-2">
+                <button onclick="closeAdminLogin()" class="flex-1 bg-gray-200 py-2 rounded">إلغاء</button>
+                <button onclick="checkAdmin()" class="flex-1 bg-amber-600 text-white py-2 rounded font-bold">دخول</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Price Modal -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/70 z-[80] hidden flex items-center justify-center">
+        <div class="bg-white rounded-lg p-6 w-96 shadow-2xl">
+            <h3 class="text-lg font-bold mb-4">تعديل الصنف</h3>
+            <input type="hidden" id="edit-id">
+            <label class="block text-sm mb-1">الاسم</label>
+            <input type="text" id="edit-name" class="w-full border p-2 rounded mb-2">
+            <label class="block text-sm mb-1">السعر</label>
+            <input type="number" id="edit-price" class="w-full border p-2 rounded mb-4">
+            <div class="flex gap-2">
+                <button onclick="closeEditModal()" class="flex-1 bg-gray-200 py-2 rounded">إلغاء</button>
+                <button onclick="saveEdit()" class="flex-1 bg-green-600 text-white py-2 rounded font-bold">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 text-center mt-auto">
+        <div class="container mx-auto px-4">
+            <h2 class="text-2xl font-bold text-amber-500 mb-2">فلافل حليبة</h2>
+            <p class="mb-4 text-gray-400">نكهة زمان.. بطعم اليوم</p>
+            <div class="flex justify-center gap-4 mb-6">
+                <a href="#" class="text-white hover:text-amber-500 text-2xl"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="text-white hover:text-amber-500 text-2xl"><i class="fab fa-instagram"></i></a>
+                <a href="https://wa.me/963997678065" class="text-white hover:text-green-500 text-2xl"><i class="fab fa-whatsapp"></i></a>
+            </div>
+            <div class="border-t border-gray-700 pt-4 text-sm text-gray-500">
+                <p>تم تطوير هذا البرنامج بواسطة <span class="text-amber-400 font-bold">معتز هنو</span> © 2025</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript logic -->
+    <script>
+        // --- Data Initialization ---
+        const defaultMenu = [
+            { id: 1, name: "سندويشة فلافل عادي", price: 8000, category: "سندويش", image: "https://images.unsplash.com/photo-1593001872095-7d5b32a26dd5?w=500&auto=format&fit=crop&q=60" },
+            { id: 2, name: "سندويشة فلافل سوبر", price: 10000, category: "سندويش", image: "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=500&auto=format&fit=crop&q=60" },
+            { id: 3, name: "فلافل عربية (وجبة)", price: 18000, category: "سندويش", image: "https://images.unsplash.com/photo-1541518763669-27fef04b14ea?w=500&auto=format&fit=crop&q=60" },
+            { id: 4, name: "سندويشة فلافل صمون", price: 12000, category: "سندويش", image: "https://images.unsplash.com/photo-1530260626688-d48233003fe9?w=500&auto=format&fit=crop&q=60" },
+            { id: 5, name: "سندويشة بطاطا", price: 12000, category: "سندويش", image: "https://images.unsplash.com/photo-1573080496987-a199f8cd4054?w=500&auto=format&fit=crop&q=60" },
+            { id: 6, name: "فتة زيت (تسقيه)", price: 20000, category: "فتات", image: "https://images.unsplash.com/photo-1598514983318-2f64f8f4796c?w=500&auto=format&fit=crop&q=60" },
+            { id: 7, name: "فتة سمنة ومكسرات", price: 25000, category: "فتات", image: "https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?w=500&auto=format&fit=crop&q=60" },
+            { id: 8, name: "فتة بدوة (طحينة)", price: 22000, category: "فتات", image: "https://images.unsplash.com/photo-1519999126027-46a2977f6b8a?w=500&auto=format&fit=crop&q=60" },
+            { id: 9, name: "صحن فول مدمس", price: 18000, category: "فتات", image: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?w=500&auto=format&fit=crop&q=60" },
+            { id: 10, name: "صحن حمص ناعم", price: 18000, category: "فتات", image: "https://images.unsplash.com/photo-1577906096429-f736f9f3596a?w=500&auto=format&fit=crop&q=60" },
+            { id: 11, name: "صحن مسبحة", price: 18000, category: "فتات", image: "https://images.unsplash.com/photo-1637806930600-37fa8892069d?w=500&auto=format&fit=crop&q=60" },
+            { id: 12, name: "كيلو فلافل (أقراص)", price: 35000, category: "وجبات", image: "https://images.unsplash.com/photo-1593001874117-c99c800e3eb7?w=500&auto=format&fit=crop&q=60" },
+            { id: 13, name: "كيلو عجين فلافل", price: 25000, category: "وجبات", image: "https://images.unsplash.com/photo-1563608149868-b7c10b7f035a?w=500&auto=format&fit=crop&q=60" },
+            { id: 14, name: "صحن مخلل مشكل", price: 5000, category: "وجبات", image: "https://images.unsplash.com/photo-1621255567702-e221c5d9859b?w=500&auto=format&fit=crop&q=60" },
+            { id: 15, name: "صحن خضرة طازجة", price: 4000, category: "وجبات", image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=500&auto=format&fit=crop&q=60" },
+            { id: 16, name: "عيران", price: 4000, category: "مشروبات", image: "https://images.unsplash.com/photo-1625126596395-8e7c1065961d?w=500&auto=format&fit=crop&q=60" },
+            { id: 17, name: "مشروب غازي", price: 5000, category: "مشروبات", image: "https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=500&auto=format&fit=crop&q=60" },
+            { id: 18, name: "مياه معدنية", price: 2000, category: "مشروبات", image: "https://images.unsplash.com/photo-1564419320461-6870880221ad?w=500&auto=format&fit=crop&q=60" },
+            { id: 19, name: "شاي", price: 3000, category: "مشروبات", image: "https://images.unsplash.com/photo-1576092768241-dec231847233?w=500&auto=format&fit=crop&q=60" },
+            { id: 20, name: "قرص فلافل محشي شطة", price: 1000, category: "وجبات", image: "https://images.unsplash.com/photo-1602492629729-195971485c2c?w=500&auto=format&fit=crop&q=60" },
+            { id: 21, name: "مامونية وجبنة", price: 20000, category: "فتات", image: "https://images.unsplash.com/photo-1625316335198-d10ee7618953?w=500&auto=format&fit=crop&q=60" }
+        ];
+
+        // Load items from localStorage or use default
+        let items = JSON.parse(localStorage.getItem('falafel_menu')) || defaultMenu;
+        let cart = [];
+        let isAdmin = false;
+
+        // --- Core Functions ---
+
+        function renderMenu(filter = 'all') {
+            const grid = document.getElementById('menu-grid');
+            grid.innerHTML = '';
+
+            const filteredItems = filter === 'all' ? items : items.filter(i => i.category === filter);
+
+            filteredItems.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'item-card bg-white rounded-xl shadow-lg overflow-hidden flex flex-col relative transition-all duration-300';
+                
+                let adminControls = '';
+                if (isAdmin) {
+                    adminControls = `
+                        <div class="absolute top-2 right-2 flex gap-2 z-10">
+                            <button onclick="editItem(${item.id})" class="bg-blue-500 text-white p-2 rounded-full shadow hover:bg-blue-600"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteItem(${item.id})" class="bg-red-500 text-white p-2 rounded-full shadow hover:bg-red-600"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                }
+
+                div.innerHTML = `
+                    ${adminControls}
+                    <div class="h-48 overflow-hidden relative group">
+                        <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-4">
+                            <span class="text-white text-xs font-bold px-2 py-1 bg-amber-600 rounded-full">${item.category}</span>
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col">
+                        <h3 class="font-bold text-lg mb-1">${item.name}</h3>
+                        <p class="text-amber-700 font-bold text-xl mb-4">${item.price.toLocaleString()} ل.س</p>
+                        <button onclick="addToCart(${item.id})" class="mt-auto w-full bg-gray-900 text-white py-2 rounded-lg hover:bg-amber-600 transition flex items-center justify-center gap-2">
+                            <i class="fas fa-plus"></i> أضف للسلة
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+
+            // Update filter buttons style
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if(btn.textContent.includes(filter) || (filter === 'all' && btn.textContent === 'الكل')) {
+                    btn.className = "filter-btn active bg-amber-600 text-white px-4 py-2 rounded-full shadow-sm hover:shadow-md transition";
+                } else {
+                    btn.className = "filter-btn bg-white text-gray-700 px-4 py-2 rounded-full shadow-sm hover:shadow-md transition border border-gray-200";
+                }
+            });
+        }
+
+        function filterItems(category) {
+            renderMenu(category);
+        }
+
+        // --- Cart Logic ---
+
+        function addToCart(id) {
+            const item = items.find(i => i.id === id);
+            const existing = cart.find(i => i.id === id);
+            
+            if(existing) {
+                existing.qty++;
+            } else {
+                cart.push({...item, qty: 1});
+            }
+            updateCartUI();
+            
+            // Visual Feedback
+            const btn = event.target.closest('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> تم';
+            btn.classList.add('bg-green-600');
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.classList.remove('bg-green-600');
+            }, 1000);
+        }
+
+        function removeFromCart(id) {
+            const index = cart.findIndex(i => i.id === id);
+            if (index > -1) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function changeQty(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.qty += change;
+                if (item.qty <= 0) removeFromCart(id);
+                else updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const cartContainer = document.getElementById('cart-items');
+            const countBadge = document.getElementById('cart-count');
+            
+            // Count total items
+            const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
+            countBadge.innerText = totalCount;
+            countBadge.classList.toggle('hidden', totalCount === 0);
+
+            if (cart.length === 0) {
+                cartContainer.innerHTML = `
+                <div class="text-center text-gray-500 mt-10">
+                    <i class="fas fa-shopping-basket text-4xl mb-3 opacity-50"></i>
+                    <p>السلة فاضية، عبّيها أطيب أكل!</p>
+                </div>`;
+            } else {
+                cartContainer.innerHTML = cart.map(item => `
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <div class="flex items-center gap-3">
+                            <img src="${item.image}" class="w-12 h-12 rounded object-cover">
+                            <div>
+                                <h4 class="font-bold text-sm">${item.name}</h4>
+                                <p class="text-xs text-gray-500">${item.price.toLocaleString()} ل.س</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="changeQty(${item.id}, -1)" class="w-6 h-6 bg-gray-200 rounded text-gray-600 hover:bg-gray-300">-</button>
+                            <span class="font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="changeQty(${item.id}, 1)" class="w-6 h-6 bg-amber-600 rounded text-white hover:bg-amber-700">+</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            updateCartTotal();
+        }
+
+        function updateCartTotal() {
+            const subtotal = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+            
+            const locationSelect = document.getElementById('location-select');
+            const deliveryCost = parseInt(locationSelect.options[locationSelect.selectedIndex].dataset.price) || 0;
+            
+            const total = subtotal + deliveryCost;
+
+            document.getElementById('cart-subtotal').innerText = subtotal.toLocaleString();
+            document.getElementById('delivery-cost').innerText = deliveryCost.toLocaleString();
+            document.getElementById('cart-total').innerText = total.toLocaleString();
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cart-modal');
+            const content = document.getElementById('cart-content');
+            
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                setTimeout(() => content.classList.remove('translate-x-full'), 10);
+            } else {
+                content.classList.add('translate-x-full');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            }
+        }
+
+        // --- WhatsApp Logic ---
+
+        function sendOrder() {
+            if (cart.length === 0) {
+                alert("السلة فاضية يا غالي!");
+                return;
+            }
+
+            const locationSelect = document.getElementById('location-select');
+            const locationName = locationSelect.value;
+            const deliveryCost = locationSelect.options[locationSelect.selectedIndex].dataset.price;
+
+            if (locationName === "0") {
+                alert("الرجاء اختيار منطقة التوصيل");
+                return;
+            }
+
+            // Generate Catchy Phrase
+            let catchyPhrase = "طلبك واصل!";
+            const hasArabi = cart.some(i => i.name.includes("عربية"));
+            const hasFatteh = cart.some(i => i.name.includes("فتة"));
+            
+            if (hasArabi) catchyPhrase = "طلبت فلافل عربية؟ كان خيارك الأفضل، شغل معلمين!";
+            else if (hasFatteh) catchyPhrase = "فتة عالأصول، صحة وهنا سلفاً!";
+            else catchyPhrase = "خياراتك بتشهي، فوراً بنجهزها!";
+
+            let message = `*طلب جديد من تطبيق فلافل حليبة 🥙*\n\n`;
+            message += `------------------\n`;
+            
+            cart.forEach(item => {
+                message += `▪️ ${item.name} (x${item.qty}) - ${item.price * item.qty} ل.س\n`;
+            });
+            
+            message += `------------------\n`;
+            message += `📍 *المنطقة:* ${locationName}\n`;
+            message += `🚚 *التوصيل:* ${deliveryCost} ل.س\n`;
+            message += `💰 *المجموع الكلي:* ${document.getElementById('cart-total').innerText} ل.س\n\n`;
+            message += `✨ _${catchyPhrase}_\n`;
+            message += `📍 موقع الزبون (يرجى الإرسال يدوياً اذا أمكن)`;
+
+            const phone = "963997678065";
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            
+            window.open(url, '_blank');
+        }
+
+        // --- Admin Logic (Local Storage) ---
+
+        function toggleAdminLogin() {
+            if(isAdmin) {
+                // Already logged in, maybe scroll to panel
+                document.getElementById('admin-panel').scrollIntoView({behavior:'smooth'});
+            } else {
+                document.getElementById('login-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeAdminLogin() {
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        function checkAdmin() {
+            const pass = document.getElementById('admin-pass').value;
+            // Simple password simulation
+            if (pass === "1234") { // Password for demo
+                isAdmin = true;
+                document.getElementById('login-modal').classList.add('hidden');
+                document.getElementById('admin-panel').classList.remove('hidden');
+                renderMenu(); // Re-render to show delete buttons
+                alert("تم تسجيل الدخول بنجاح يا معلم");
+            } else {
+                alert("كلمة المرور غلط!");
+            }
+        }
+
+        function logoutAdmin() {
+            isAdmin = false;
+            document.getElementById('admin-panel').classList.add('hidden');
+            renderMenu();
+        }
+
+        function addNewItem() {
+            const name = document.getElementById('new-name').value;
+            const price = parseInt(document.getElementById('new-price').value);
+            const category = document.getElementById('new-category').value;
+            const image = document.getElementById('new-image').value || "https://images.unsplash.com/photo-1593001872095-7d5b32a26dd5?w=500";
+
+            if (name && price) {
+                const newId = items.length > 0 ? Math.max(...items.map(i => i.id)) + 1 : 1;
+                items.push({ id: newId, name, price, category, image });
+                saveData();
+                renderMenu();
+                alert("تم إضافة الصنف بنجاح");
+                // Clear inputs
+                document.getElementById('new-name').value = '';
+                document.getElementById('new-price').value = '';
+            } else {
+                alert("الرجاء تعبئة الاسم والسعر");
+            }
+        }
+
+        function deleteItem(id) {
+            if(confirm("هل أنت متأكد من حذف هذا الصنف؟")) {
+                items = items.filter(i => i.id !== id);
+                saveData();
+                renderMenu();
+            }
+        }
+
+        // Edit functionality
+        function editItem(id) {
+            const item = items.find(i => i.id === id);
+            document.getElementById('edit-id').value = item.id;
+            document.getElementById('edit-name').value = item.name;
+            document.getElementById('edit-price').value = item.price;
+            document.getElementById('edit-modal').classList.remove('hidden');
+        }
+
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.add('hidden');
+        }
+
+        function saveEdit() {
+            const id = parseInt(document.getElementById('edit-id').value);
+            const newName = document.getElementById('edit-name').value;
+            const newPrice = parseInt(document.getElementById('edit-price').value);
+
+            const itemIndex = items.findIndex(i => i.id === id);
+            if (itemIndex > -1) {
+                items[itemIndex].name = newName;
+                items[itemIndex].price = newPrice;
+                saveData();
+                renderMenu();
+                closeEditModal();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('falafel_menu', JSON.stringify(items));
+        }
+
+        // --- Init ---
+        renderMenu();
+
+    </script>
+</body>
+</html>
